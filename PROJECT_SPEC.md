@@ -103,7 +103,7 @@ The following technology direction is approved for Portfolio V2.
 | Package manager | Bun 1.4.4 |
 | Initial application runtime | Node.js 24.21.0 |
 | Styling | Tailwind CSS 4.3.5 (mandatory) |
-| Animation | Motion, used selectively |
+| Animation | CSS keyframe and transition animations (Motion not installed) |
 | Icons | Lucide React |
 | Hosting | Evaluate Vercel |
 | Backend | Not required for the initial portfolio |
@@ -315,6 +315,8 @@ V2.0 presentation decisions:
 - **Navigation:** an active-section indicator, with tap targets of at least 40 px height.
 - **Theme control:** a single control that cycles System → Light → Dark. It defaults to System.
 - **Metadata:** app icons use an approved-colour "SB." monogram. The share image is deferred until a domain is confirmed, because it requires `metadataBase`.
+- **Error fallback:** `app/not-found.tsx` provides a themed 404 page matching the portfolio's light/dark tokens and navigation back to `/`.
+- **Landmarks:** `<Footer />` (`components/footer.tsx`) is rendered as a sibling after `<main>` rather than inside `<Contact />`.
 
 ### Cross-browser testing (2026-11-25)
 
@@ -382,3 +384,4 @@ This file should evolve as the project develops.
 - Contact email removed (2026-11-09): at the user's request the public email and `mailto:` link were removed. A contact form is planned for later; until a contact method exists, the Contact section and its navigation link are hidden.
 - Tailwind CSS v4 migration completed (2026-11-24): removed the legacy v3 `tailwind.config.ts` (its `@config` import) and the `tailwindcss-animate` dependency, which only that config used. Theme tokens now come solely from `@theme` in `app/globals.css`. This also fixed `rounded-lg`, which had resolved to an undefined `--radius` variable.
 - Cross-browser testing (2026-11-25): Playwright tests extended from Chromium only to Chromium, Firefox and WebKit, with one retry for Firefox only (see §10 Cross-browser testing).
+- Structural, accessibility and documentation updates (2026-12-08): extracted `components/footer.tsx` outside `<main>`, added themed `app/not-found.tsx`, fixed bottom-of-page active nav tracking on tall viewports, refined HeroWorkspace syntax highlighting/ARIA/`translate="no"`/`tabular-nums`, added `touch-action: manipulation`, regenerated `docs/screenshots/` without the removed Contact section/email, extended `e2e/homepage.spec.ts` (45 checks per pass across Chromium/Firefox/WebKit), installed project agent skills in `.agents/skills/` and `skills-lock.json`, and streamlined `AGENTS.md`.

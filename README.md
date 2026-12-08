@@ -126,11 +126,13 @@ The Playwright suite in `e2e/homepage.spec.ts` runs in desktop Chromium, Firefox
 - content rules
 - theme cycling and persistence
 - following the system theme
-- navigation anchors
+- navigation anchors and landing positions
 - heading structure
+- top-level footer landmark placement
 - mobile tap targets and horizontal overflow
 - metadata and indexing rules
 - the hidden Contact section
+- the themed 404 fallback page
 - the skip link
 - reduced motion
 - the workspace animation

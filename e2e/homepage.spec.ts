@@ -124,13 +124,21 @@ test("navigation anchors resolve and the active section is indicated", async ({ 
   for (const href of hrefs) await expect(page.locator(href ?? "#missing"), `${href} target`).toHaveCount(1)
 
   await expect(nav.locator('[aria-current="location"]')).toHaveCount(0)
+  const navBox = await nav.boundingBox()
+  expect(navBox).not.toBeNull()
   await nav.getByRole("link", { name: "Stack" }).click()
   await expect(nav.getByRole("link", { name: "Stack" })).toHaveAttribute("aria-current", "location")
   await expect(nav.locator('[aria-current="location"]')).toHaveCount(1)
+  await expect.poll(() => page.locator("#stack").evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(navBox!.y + navBox!.height)
+  await expect.poll(() => page.locator("#stack").evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(navBox!.y + navBox!.height + 48)
 
   await page.locator("#about").evaluate((element) => element.scrollIntoView({ block: "start" }))
   await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "location")
   await expect(nav.getByRole("link", { name: "Stack" })).not.toHaveAttribute("aria-current", "location")
+
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
+  await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "location")
 })
 
 test("page has one h1 and a heading outline without skipped levels", async ({ page }) => {
@@ -190,6 +198,7 @@ test("contact section and its navigation link stay hidden until a contact method
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await expect(page.getByText(/pending|being confirmed|will be published/i)).toHaveCount(0)
   await expect(page.locator("footer")).toBeVisible()
+  await expect(page.locator("main footer")).toHaveCount(0)
 })
 
 test("keyboard users can skip directly to the main content", async ({ page, browserName }) => {
@@ -358,4 +367,24 @@ test("homepage meets automated WCAG 2.2 AA checks in both themes", async ({ page
 
     expect(results.violations, `${theme} theme accessibility violations`).toEqual([])
   }
+})
+
+test("unknown routes render the themed 404 page cleanly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  const response = await page.goto("/this-page-does-not-exist")
+  expect(response?.status()).toBe(404)
+
+  await expect(page.getByRole("heading", { level: 1, name: "Page not found." })).toBeVisible()
+  await expect(page.locator("main footer")).toHaveCount(0)
+  await expect(page.locator("footer")).toBeVisible()
+
+  for (const theme of ["light", "dark"] as const) {
+    await chooseTheme(page, theme)
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()
+    expect(results.violations, `${theme} 404 page accessibility violations`).toEqual([])
+  }
+
+  await page.getByRole("link", { name: "Back to portfolio" }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole("heading", { level: 1, name: "Sumit Bhukal" })).toBeVisible()
 })

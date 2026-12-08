@@ -14,6 +14,20 @@ export function NavLinks({ items }: NavLinksProps) {
       .filter((section): section is HTMLElement => section !== null)
     const visible = new Set<string>()
 
+    const resolveActive = () => {
+      const matched = items.find((item) => visible.has(item.href))?.href
+      if (matched) {
+        setActiveHref(matched)
+        return
+      }
+      // On tall viewports, scrolling to the bottom can place the final section below the
+      // observer band; keep the last nav item highlighted once the user has scrolled to the end.
+      const atBottom =
+        window.scrollY > 0 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+      setActiveHref(atBottom ? (items.at(-1)?.href ?? null) : null)
+    }
+
     // A section counts as active while it crosses a band just below the floating navigation.
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -21,11 +35,15 @@ export function NavLinks({ items }: NavLinksProps) {
         if (entry.isIntersecting) visible.add(href)
         else visible.delete(href)
       })
-      setActiveHref(items.find((item) => visible.has(item.href))?.href ?? null)
+      resolveActive()
     }, { rootMargin: "-35% 0px -60% 0px" })
 
     sections.forEach((section) => observer.observe(section))
-    return () => observer.disconnect()
+    window.addEventListener("scroll", resolveActive, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener("scroll", resolveActive)
+    }
   }, [items])
 
   return (

@@ -32,7 +32,7 @@ export default function Experience() {
                 {item.responsibilityGroups.map((group, index) => (
                   <section key={group.title} aria-labelledby={`experience-group-${index}`} className="grid gap-3 border-b border-border py-6 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8">
                     <h4 id={`experience-group-${index}`} className="flex gap-3 text-sm font-medium text-ink">
-                      <span aria-hidden="true" className="font-mono text-xs leading-5 text-accent-ink">{String(index + 1).padStart(2, "0")}</span>
+                      <span aria-hidden="true" className="font-mono text-xs leading-5 tabular-nums text-accent-ink">{String(index + 1).padStart(2, "0")}</span>
                       {group.title}
                     </h4>
                     <ul className="space-y-2 text-[15px] leading-6 text-muted">

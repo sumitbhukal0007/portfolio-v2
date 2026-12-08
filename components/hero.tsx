@@ -25,7 +25,7 @@ export default function Hero() {
           <p className="hero-enter hero-enter-copy mt-5 max-w-lg text-[15px] leading-7 text-muted">{profile.supportingDescription}</p>
           <div className="hero-enter hero-enter-actions mt-9 flex flex-wrap items-center gap-3">
             <Link href="#about" className="hero-primary-action group inline-flex min-h-12 items-center gap-3 rounded-full bg-ink px-5 text-sm font-medium text-background transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:hover:translate-y-0">
-              How I approach the work <ArrowDownRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+              How I approach the work <ArrowDownRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:transform-none" />
             </Link>
             <Link href="#experience" className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-sm font-medium text-ink transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
               View experience <ArrowUpRight aria-hidden="true" className="size-4" />

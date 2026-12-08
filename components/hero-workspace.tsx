@@ -21,9 +21,9 @@ const codeLines: CodeLine[] = [
   { segments: [{ value: "  }," }], delay: 3990, duration: 120 },
   { segments: [{ value: ") {" }], delay: 4170, duration: 100 },
   { segments: [{ value: "  " }, { value: "return", className: "code-keyword" }, { value: " (" }], delay: 4330, duration: 250 },
-  { segments: [{ value: "    <article>" }], delay: 4640, duration: 320 },
-  { segments: [{ value: "      <h1>", className: "code-keyword" }, { value: "{" }, { value: "profile", className: "text-secondary" }, { value: ".name}</h1>", className: "code-keyword" }], delay: 5020, duration: 600 },
-  { segments: [{ value: "      <p>", className: "code-keyword" }, { value: "{" }, { value: "profile", className: "text-secondary" }, { value: ".title}</p>", className: "code-keyword" }], delay: 5680, duration: 560 },
+  { segments: [{ value: "    <article>", className: "code-keyword" }], delay: 4640, duration: 320 },
+  { segments: [{ value: "      <h1>", className: "code-keyword" }, { value: "{" }, { value: "profile", className: "text-secondary" }, { value: ".name}" }, { value: "</h1>", className: "code-keyword" }], delay: 5020, duration: 600 },
+  { segments: [{ value: "      <p>", className: "code-keyword" }, { value: "{" }, { value: "profile", className: "text-secondary" }, { value: ".title}" }, { value: "</p>", className: "code-keyword" }], delay: 5680, duration: 560 },
   { segments: [{ value: "      <p>", className: "code-keyword" }], delay: 6300, duration: 160 },
   { segments: [{ value: "        {" }, { value: "profile", className: "text-secondary" }, { value: ".introduction}" }], delay: 6480, duration: 650 },
   { segments: [{ value: "      </p>", className: "code-keyword" }], delay: 7140, duration: 150 },
@@ -238,7 +238,7 @@ export function HeroWorkspace() {
     <div ref={workspaceRef} className={className} data-animation-phase={phase} data-editor-complete={editorComplete} data-preview-stage={stage}>
       <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
         <div className="flex items-center gap-1.5" aria-hidden="true"><span className="size-2.5 rounded-full bg-[#e98b78]" /><span className="size-2.5 rounded-full bg-[#e9bc62]" /><span className="size-2.5 rounded-full bg-[#79b99a]" /></div>
-        <p className="font-mono text-[11px] text-muted-subtle">profile.tsx</p>
+        <p translate="no" className="font-mono text-[11px] text-muted-subtle">profile.tsx</p>
         <button
           type="button"
           title={reducedMotion ? "Animation disabled by reduced motion preference" : undefined}
@@ -253,7 +253,7 @@ export function HeroWorkspace() {
 
       <div className="grid md:grid-cols-[1.08fr_0.92fr]">
         <div className="overflow-x-auto p-4 font-mono text-xs leading-[1.9] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent sm:p-6 sm:text-[13px]" role="region" aria-label="Scrollable TypeScript profile preview" tabIndex={0}>
-          <div key={cycle} className="workspace-code-lines" role="img" aria-label="TypeScript component that renders the approved portfolio profile">
+          <div key={cycle} translate="no" className="workspace-code-lines" role="img" aria-label="TypeScript component that renders the approved portfolio profile">
             {codeLines.map((line, index) => {
               const characterCount = line.segments.reduce((count, segment) => count + segment.value.length, 0)
               const style = {
@@ -266,7 +266,7 @@ export function HeroWorkspace() {
 
               return (
                 <div key={index} className="grid min-h-[1.9em] min-w-max grid-cols-[2.25rem_max-content]" aria-hidden="true">
-                  <span className="select-none pr-3 text-muted-subtle">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="select-none pr-3 tabular-nums text-muted-subtle">{String(index + 1).padStart(2, "0")}</span>
                   <span className="workspace-code-line" style={style}>
                     <span
                       className="workspace-code-content"
@@ -283,7 +283,7 @@ export function HeroWorkspace() {
           </div>
         </div>
 
-        <div className="workspace-preview relative flex min-h-[360px] flex-col justify-between border-t border-border bg-background/75 p-5 md:border-l md:border-t-0 sm:min-h-[390px] sm:p-6" aria-label="Rendered profile preview">
+        <div className="workspace-preview relative flex min-h-[360px] flex-col justify-between border-t border-border bg-background/75 p-5 md:border-l md:border-t-0 sm:min-h-[390px] sm:p-6" role="group" aria-label="Rendered profile preview">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-subtle">Live preview</p>
             <div className={`workspace-preview-step mt-6 flex size-14 items-center justify-center rounded-2xl bg-accent/10 font-display text-xl font-semibold text-accent-ink ${stage >= 1 ? "is-visible" : ""}`}>
@@ -302,7 +302,7 @@ export function HeroWorkspace() {
       </div>
 
       <div className="flex items-center justify-between border-t border-border px-4 py-3 font-mono text-[10px] text-muted-subtle sm:px-5">
-        <span>UTF-8</span><span>TypeScript React</span><span>{stage === 5 ? "Preview ready" : "Rendering profile"}</span>
+        <span translate="no">UTF-8</span><span translate="no">TypeScript React</span><span>{stage === 5 ? "Preview ready" : "Rendering profile"}</span>
       </div>
     </div>
   )

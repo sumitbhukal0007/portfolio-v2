@@ -15,8 +15,8 @@ export default function Projects() {
               <div className="flex items-start justify-between gap-4">
                 <span className="font-mono text-xs text-muted">{project.type ?? "Independent project"} / 0{index + 1}</span>
                 <div className="flex gap-2">
-                  {project.githubUrl ? <a href={project.githubUrl} aria-label={`${project.name} source code`} className="rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"><ArrowUpRight aria-hidden="true" className="size-5" /></a> : null}
-                  {project.liveDemoUrl ? <a href={project.liveDemoUrl} aria-label={`${project.name} live demo`} className="rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"><ArrowUpRight aria-hidden="true" className="size-5" /></a> : null}
+                  {project.githubUrl ? <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} source code`} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"><ArrowUpRight aria-hidden="true" className="size-5" /></a> : null}
+                  {project.liveDemoUrl ? <a href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer" aria-label={`${project.name} live demo`} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full p-2 text-muted transition-colors hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"><ArrowUpRight aria-hidden="true" className="size-5" /></a> : null}
                 </div>
               </div>
               <div>

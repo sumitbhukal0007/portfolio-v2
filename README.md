@@ -90,10 +90,11 @@ git config core.hooksPath .githooks
 app/
   layout.tsx        Root layout, fonts, metadata, theme provider
   page.tsx          Homepage composition
+  not-found.tsx     Themed 404 fallback page
   globals.css       Tailwind v4 entry point, theme tokens, base styles
   fonts/            Self-hosted fonts and their licenses
   icon.png, apple-icon.png, favicon.ico
-components/         Section components (hero, experience, skills, about, contact, …)
+components/         Section components (hero, experience, skills, about, contact, footer, …)
 data/
   portfolio.ts      All editable portfolio content
 e2e/

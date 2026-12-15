@@ -5,7 +5,7 @@ export default function About() {
   const [lead, ...paragraphs] = about
 
   return (
-    <section id="about" aria-labelledby="about-title" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+    <section id="about" aria-labelledby="about-title" className="px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <SectionHeading id="about-title" eyebrow="About" title="A practical, thoughtful approach." number={sectionNumbers.about} file="about.ts" />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.85fr)] lg:gap-16">

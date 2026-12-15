@@ -9,7 +9,7 @@ export default function Contact() {
   if (!hasContactMethod) return null
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-24 border-t border-border px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+    <section id="contact" aria-labelledby="contact-title" className="border-t border-border px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <SectionHeading id="contact-title" eyebrow="Contact" title="Get in touch." number={sectionNumbers.contact} file="contact.ts" />
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-12">

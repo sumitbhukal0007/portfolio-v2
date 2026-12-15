@@ -54,7 +54,7 @@ export function NavLinks({ items }: NavLinksProps) {
             <Link
               href={item.href}
               aria-current={active ? "location" : undefined}
-              className="relative inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-1.5 text-[11px] text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-[current=location]:bg-background aria-[current=location]:text-ink min-[360px]:px-2.5 min-[360px]:text-xs sm:px-3.5 sm:text-sm"
+              className="relative inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-1.5 text-[11px] text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent aria-[current=location]:bg-background aria-[current=location]:text-ink min-[360px]:px-2 min-[360px]:text-xs sm:px-3.5 sm:text-sm"
             >
               {item.label}
               <span aria-hidden="true" className={`absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent transition-opacity ${active ? "opacity-100" : "opacity-0"}`} />

@@ -2,21 +2,18 @@
 
 Hi, I'm Sumit, a full-stack developer, and this is the second take on my corner of the web. It's one page, built with Next.js, React, TypeScript and Tailwind CSS v4. Scroll to the top and a little code editor types out a React component, then renders it right beside the code.
 
-| Dark theme | Light theme |
-| --- | --- |
-| ![Portfolio homepage in the dark theme](docs/screenshots/desktop-dark.png) | ![Portfolio homepage in the light theme](docs/screenshots/desktop-light.png) |
-
 ## Status
 
-Version 2 is in active development. It has not been deployed yet. Search indexing is disabled (`noindex, nofollow`) until a public launch is approved.
+Version 2 is ready for launch and has not been deployed yet. The page can be indexed by search engines.
 
 ## Features
 
 - Responsive layout, tested from 320 px phones up to wide desktop screens.
 - Light, Dark and System themes. One control cycles between them, and the choice is remembered in the browser.
-- A code-editor panel in the hero types out a small React component next to a live preview. It has a Replay control and pauses while scrolled out of view.
+- A code-editor panel in the hero types out a small React component next to a live preview. It has a Skip control while it plays, a Replay control afterwards, and pauses while scrolled out of view.
 - Experience, technology, about and contact sections.
 - A contact form that emails messages through [Resend](https://resend.com) from a Next.js Server Action. Nothing is stored, and a honeypot field filters simple bots. GitHub and LinkedIn icon links sit beside the form.
+- Search and AI discoverability: `robots.txt` allows search engines and AI search/assistant bots and asks AI training crawlers not to crawl; a sitemap, schema.org profile data (JSON-LD) and an `llms.txt` plain-text profile are generated from `data/portfolio.ts`.
 - Accessible navigation: skip link, active-section indicator, visible focus states and keyboard support.
 - Reduced-motion support: the typing animation and smooth scrolling are turned off when the operating system asks for reduced motion.
 
@@ -101,17 +98,20 @@ git config core.hooksPath .githooks
 ```text
 app/
   layout.tsx        Root layout, fonts, metadata, theme provider
-  page.tsx          Homepage composition
+  page.tsx          Homepage composition and profile structured data (JSON-LD)
   not-found.tsx     Themed 404 fallback page
+  robots.ts         robots.txt rules for search engines and AI crawlers
+  sitemap.ts        sitemap.xml
+  llms.txt/         Plain-text profile for AI tools, generated from data/portfolio.ts
+  opengraph-image.tsx  Share image for link previews, generated at build time
   globals.css       Tailwind v4 entry point, theme tokens, base styles
-  fonts/            Self-hosted fonts and their licenses
+  fonts/            Self-hosted fonts and their licenses (og/ holds TTF copies for the share image)
   icon.png, apple-icon.png, favicon.ico
 components/         Section components (hero, experience, skills, about, contact, footer, …)
 data/
   portfolio.ts      All editable portfolio content
 e2e/
   homepage.spec.ts  Playwright end-to-end and accessibility tests
-docs/screenshots/   Images used in this README
 ```
 
 ## Architecture
@@ -142,7 +142,7 @@ The Playwright suite in `e2e/homepage.spec.ts` runs in desktop Chromium, Firefox
 - heading structure
 - top-level footer landmark placement
 - mobile tap targets and horizontal overflow
-- metadata and indexing rules
+- metadata, the share image, indexing rules, `robots.txt`, the sitemap, `llms.txt` and structured data
 - the contact form's validation and honeypot, and the profile links
 - the themed 404 fallback page
 - the skip link
@@ -156,14 +156,13 @@ Automated checks catch only part of what affects accessibility. Manual screen-re
 ## Limitations
 
 - Projects are not shown yet. Independent personal projects will be added in a future update once they are complete and verified.
-- The site URL is `https://sumitbhukal.vercel.app`. There is no social share image, sitemap or `robots.txt` yet.
+- The site URL is `https://sumitbhukal.vercel.app`.
 - The tests use Playwright's desktop browser engines. Real Safari, iOS and Android devices have not been tested. In WebKit the skip-link test focuses the link directly, because Safari skips links on Tab by default.
 
 ## Roadmap
 
 - Add up to three verified independent personal projects, possibly with detail pages.
-- Add a share image and sitemap/robots files.
-- Deploy, and enable indexing after the public version has been reviewed.
+- Deploy to Vercel.
 
 ## License
 

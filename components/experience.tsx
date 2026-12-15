@@ -5,7 +5,7 @@ export default function Experience() {
   if (!experience.length) return null
 
   return (
-    <section id="experience" aria-labelledby="experience-title" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
+    <section id="experience" aria-labelledby="experience-title" className="px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <SectionHeading id="experience-title" eyebrow="Experience" title="Experience across the stack." number={sectionNumbers.experience} file="experience.ts" />
         <ol className="space-y-16">

@@ -29,12 +29,12 @@ export const metadata: Metadata = {
     locale: "en",
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: siteMetadata.title,
     description: siteMetadata.description,
   },
-  // Keep indexing disabled until public launch is separately approved.
-  robots: { index: false, follow: false },
+  // Indexing enabled for launch (user approval, 2026-12-15). AI training crawlers are excluded in app/robots.ts.
+  robots: { index: true, follow: true },
 }
 
 export const viewport: Viewport = {

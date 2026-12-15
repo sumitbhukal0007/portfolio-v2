@@ -1,14 +1,14 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useEffect, useRef } from "react"
 import { Send } from "lucide-react"
 import { sendContactMessage, type ContactField, type ContactFormState } from "@/components/contact-action"
 
 const initialState: ContactFormState = { status: "idle" }
 
-const fields: Array<{ name: ContactField; label: string; type?: string; autoComplete: string; maxLength: number }> = [
+const fields: Array<{ name: ContactField; label: string; type?: string; autoComplete: string; maxLength: number; spellCheck?: boolean }> = [
   { name: "name", label: "Name", autoComplete: "name", maxLength: 100 },
-  { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254, spellCheck: false },
   { name: "message", label: "Message", autoComplete: "off", maxLength: 5000 },
 ]
 
@@ -17,9 +17,16 @@ const inputClass =
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendContactMessage, initialState)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  // After a failed submit, move focus to the first invalid field so keyboard and screen-reader
+  // users land on the problem. Each submit returns a new state object, so this runs once per submit.
+  useEffect(() => {
+    if (state.fieldErrors) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+  }, [state])
 
   return (
-    <form action={formAction} noValidate aria-describedby="contact-form-note" className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
+    <form ref={formRef} action={formAction} noValidate aria-describedby="contact-form-note" className="rounded-3xl border border-border bg-surface p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         {fields.map((field) => {
           const error = state.fieldErrors?.[field.name]
@@ -30,6 +37,7 @@ export function ContactForm() {
             required: true,
             maxLength: field.maxLength,
             autoComplete: field.autoComplete,
+            spellCheck: field.spellCheck,
             defaultValue: state.values?.[field.name] ?? "",
             "aria-invalid": error ? true : undefined,
             "aria-describedby": error ? `${id}-error` : undefined,

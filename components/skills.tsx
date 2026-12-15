@@ -5,7 +5,7 @@ export default function Skills() {
   if (!skills.length) return null
 
   return (
-    <section id="stack" aria-labelledby="stack-title" className="scroll-mt-24 border-y border-border bg-surface/60 px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+    <section id="stack" aria-labelledby="stack-title" className="border-y border-border bg-surface/60 px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
       <div className="mx-auto max-w-7xl">
         <SectionHeading id="stack-title" eyebrow="Technology" title="Built with a focused stack." description="The technologies used to design and build this portfolio." number={sectionNumbers.stack} file="stack.json" />
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

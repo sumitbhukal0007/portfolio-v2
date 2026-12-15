@@ -305,21 +305,23 @@ Do not begin the full redesign before the repository audit and high-impact decis
 
 ### V2.0 initial release (2026-11-07)
 
-The initial V2.0 implementation is complete locally. It is not deployed, and indexing remains disabled (`noindex, nofollow`) until public launch is separately approved.
+The initial V2.0 implementation is complete locally. It is not deployed yet. Indexing was approved on 2026-12-15 (see Search and AI discoverability below).
 
 V2.0 presentation decisions:
 
-- **Hero:** the large name is the primary element. One identity statement (a title pill) appears above it, and the approved introduction is emphasised typographically. Decorative shapes that competed with the code workspace were removed. The workspace has a visible, labelled Replay control.
+- **Hero:** the large name is the primary element. One identity statement (a title pill) appears above it, and the approved introduction is emphasised typographically. Decorative shapes that competed with the code workspace were removed. The workspace has a visible, labelled control: Skip while the animation plays (a stop control for WCAG 2.2.2), then Replay.
 - **Section headings:** each heading has one number (`NN / Eyebrow`) and a small decorative file label (for example `experience.ts`).
 - **Experience:** an editorial ledger with the approved summary. The seven approved responsibilities are grouped under Frontend development, Backend and API integration, and Application engineering and maintenance. The employer, dates and duration remain hidden.
 - **Technology:** a compact row of the four technologies verified for this portfolio, each with a factual description of what it is. There are no proficiency indicators.
 - **About:** the approved copy at a readable measure, beside a key/value block drawn only from approved copy.
 - **Contact:** originally a card-style `mailto:` link. The email was removed on 2026-11-09. Since 2026-12-15 the section holds the contact form with GitHub and LinkedIn icon links beside it (see §7 Contact).
-- **Domain:** the production URL is `https://sumitbhukal.vercel.app`. The V1 portfolio currently serves it and will be removed from Vercel so V2 can take it over. `metadataBase`, the canonical link and `og:url` use it. Indexing stays disabled until launch is approved.
+- **Domain:** the production URL is `https://sumitbhukal.vercel.app`. The V1 portfolio currently serves it and will be removed from Vercel so V2 can take it over. `metadataBase`, the canonical link, `og:url`, the sitemap and structured data use it.
 - **Navigation:** an active-section indicator, with tap targets of at least 40 px height.
 - **Theme control:** a single control that cycles System → Light → Dark. It defaults to System.
-- **Metadata:** app icons use an approved-colour "SB." monogram. The share image is deferred until a domain is confirmed, because it requires `metadataBase`.
+- **Metadata:** app icons use an approved-colour "SB." monogram. The share image is described below.
 - **Error fallback:** `app/not-found.tsx` provides a themed 404 page matching the portfolio's light/dark tokens and navigation back to `/`.
+- **Search and AI discoverability (approved 2026-12-15):** the page is indexable (`index, follow`). `app/robots.ts` allows search engines and AI search/assistant bots, and asks AI training crawlers (GPTBot, ClaudeBot, anthropic-ai, Google-Extended, Applebot-Extended, CCBot, meta-externalagent, Bytespider) not to crawl. `app/sitemap.ts` lists the homepage. `app/page.tsx` embeds schema.org `ProfilePage`/`Person` JSON-LD from approved profile content and the profile links. `app/llms.txt/route.ts` serves a static plain-text profile generated from `data/portfolio.ts`.
+- **Share image (approved 2026-12-15):** `app/opengraph-image.tsx` generates a 1200×630 PNG at build time from the profile name, title, introduction and site host, in the dark theme's colours and the site's fonts. `ImageResponse` cannot read woff2, so `app/fonts/og/` holds static TTF instances (Bricolage Grotesque 400/600, JetBrains Mono 400) cut from the self-hosted variable fonts under the same OFL licences. X/Twitter uses the `summary_large_image` card. `llms.txt` mentions the contact form only when it is configured.
 - **Landmarks:** `<Footer />` (`components/footer.tsx`) is rendered as a sibling after `<main>` rather than inside `<Contact />`.
 
 ### Cross-browser testing (2026-11-25)
@@ -338,7 +340,6 @@ Each addition requires verified, user-approved content:
 - Verified education details.
 - Additional employment information, including dates only if the user wants them shown.
 - Further verified technologies.
-- A share image, sitemap/robots files and enabling indexing at public launch. All of these require approval.
 
 ## 10a. Decisions Still to Confirm
 
@@ -389,3 +390,8 @@ This file should evolve as the project develops.
 - Structural, accessibility and documentation updates (2026-12-08): extracted `components/footer.tsx` outside `<main>`, added themed `app/not-found.tsx`, fixed bottom-of-page active nav tracking on tall viewports, refined HeroWorkspace syntax highlighting/ARIA/`translate="no"`/`tabular-nums`, added `touch-action: manipulation`, regenerated `docs/screenshots/` without the removed Contact section/email, extended `e2e/homepage.spec.ts` (45 checks per pass across Chromium/Firefox/WebKit), installed project agent skills in `.agents/skills/` and `skills-lock.json`, and streamlined `AGENTS.md`.
 - Contact form, profile links and domain (2026-12-15): added the Server Action + Resend contact form with a honeypot, plus GitHub and LinkedIn icon links beside the form (not duplicated in the footer), which make the Contact section and its navigation link visible. Set `metadataBase`, canonical and `og:url` to `https://sumitbhukal.vercel.app`. The active nav item now prefers the last section once the page is scrolled to the end, because the short Contact section otherwise never became active. Playwright's dev server receives placeholder Resend variables; tests submit only invalid or honeypot messages, so no email is sent. Indexing remains disabled.
 - Project skills (2026-12-15): added `next-dev-loop` from `vercel/next.js` (recorded in `skills-lock.json`), which `next-bundle-optimizer` uses to verify fixes in the running app. Its browser half needs the separately installed `agent-browser` CLI. `next-cache-components-optimizer` and `next-partial-prefetching-optimizer` were not added, because the static single-page site uses neither cache components nor navigation prefetching. Skills live in `.agents/skills/` and are linked into the gitignored `.claude/skills/` (directory junctions on Windows).
+- Web-design review fixes (2026-12-15): the email field disables spellcheck; after a failed submit, focus moves to the first invalid field; `html` uses `scroll-padding-top: 6rem` in place of per-section `scroll-mt-24`, so anchors and keyboard focus stay clear of the fixed navigation; the hero workspace shows Skip while animating; the footer year updates in the browser (`components/current-year.tsx`) instead of staying at the build year.
+- README screenshots removed (2026-12-15): at the user's request, `docs/screenshots/` and the README image table were removed instead of regenerated.
+- Search and AI discoverability (2026-12-15): enabled indexing; added `robots.ts` (search and assistant bots allowed, AI training crawlers disallowed), `sitemap.ts`, ProfilePage/Person JSON-LD and a generated `llms.txt`.
+- Share image and llms.txt fix (2026-12-15): added the generated Open Graph image with static TTF font instances and the large X/Twitter card; `llms.txt` mentions the contact form only when it is configured.
+- Remaining design-review items (2026-12-15): project numbers zero-pad correctly past 9; the source link uses a code icon and the demo link an arrow, both labelled as opening in a new tab; the card lift on hover respects reduced motion; touch devices get a faint accent tap highlight.

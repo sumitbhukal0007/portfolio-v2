@@ -170,14 +170,31 @@ test("mobile navigation keeps every control visible with adequate tap targets", 
   }
 })
 
-test("metadata, icons and indexing rules are configured for launch review", async ({ page, request }) => {
+test("navigation has equal insets at both ends and stays on one line", async ({ page }) => {
+  for (const width of [320, 375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto("/")
+    const insets = await page.evaluate(() => {
+      const nav = document.querySelector('nav[aria-label="Main navigation"]')!
+      const navBox = nav.getBoundingClientRect()
+      const brand = nav.querySelector(":scope > a")!
+      const range = document.createRange()
+      range.selectNodeContents([...brand.querySelectorAll("span")].find((span) => span.offsetParent !== null)!.firstChild!)
+      const toggle = nav.querySelector("button")!.getBoundingClientRect()
+      return { left: range.getBoundingClientRect().left - navBox.left, right: navBox.right - toggle.right, brandHeight: brand.getBoundingClientRect().height }
+    })
+    expect(Math.abs(insets.left - insets.right), `left ${insets.left}px vs right ${insets.right}px at ${width}px`).toBeLessThanOrEqual(1)
+    expect(insets.brandHeight, `brand wraps at ${width}px`).toBeLessThanOrEqual(40)
+  }
+})
+
+test("metadata, icons and indexing rules are configured for launch", async ({ page, request }) => {
   await page.goto("/")
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "I build web applications with a focus on clean architecture, practical engineering and thoughtful user experiences.")
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Sumit Bhukal — Full-Stack Developer")
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /clean architecture/)
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Sumit Bhukal Portfolio")
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /nofollow/)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow")
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://sumitbhukal.vercel.app")
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://sumitbhukal.vercel.app")
 
@@ -190,6 +207,52 @@ test("metadata, icons and indexing rules are configured for launch review", asyn
     expect(response.status(), href).toBe(200)
     expect(response.headers()["content-type"], href).toMatch(/image\//)
   }
+})
+
+test("search engines and AI agents get robots rules, a sitemap, llms.txt and profile structured data", async ({ page, request }) => {
+  const robots = await request.get("/robots.txt")
+  expect(robots.status()).toBe(200)
+  const robotsText = await robots.text()
+  expect(robotsText).toMatch(/User-Agent: \*\nAllow: \//)
+  for (const trainingBot of ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"]) expect(robotsText).toContain(`User-Agent: ${trainingBot}`)
+  expect(robotsText).toMatch(/Bytespider\nDisallow: \//)
+  expect(robotsText).toContain("Sitemap: https://sumitbhukal.vercel.app/sitemap.xml")
+
+  const sitemap = await request.get("/sitemap.xml")
+  expect(sitemap.status()).toBe(200)
+  expect(await sitemap.text()).toContain("<loc>https://sumitbhukal.vercel.app</loc>")
+
+  const llms = await request.get("/llms.txt")
+  expect(llms.status()).toBe(200)
+  expect(llms.headers()["content-type"]).toContain("text/plain")
+  const llmsText = await llms.text()
+  expect(llmsText.startsWith("# Sumit Bhukal\n")).toBe(true)
+  expect(llmsText).toContain("Full-Stack Developer / Project Associate")
+  expect(llmsText).toContain("https://github.com/sumitbhukal0007")
+  expect(llmsText).not.toMatch(/@gmail\.com|mailto:/)
+
+  await page.goto("/")
+  const jsonLd = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "{}")
+  expect(jsonLd["@type"]).toBe("ProfilePage")
+  expect(jsonLd.mainEntity).toMatchObject({ "@type": "Person", name: "Sumit Bhukal", jobTitle: "Full-Stack Developer", url: "https://sumitbhukal.vercel.app" })
+  expect(jsonLd.mainEntity.sameAs).toEqual(["https://github.com/sumitbhukal0007", "https://www.linkedin.com/in/sumit-bhukal-831173223"])
+})
+
+test("link previews use a generated 1200x630 share image", async ({ page, request }) => {
+  await page.goto("/")
+  const imageUrl = await page.locator('meta[property="og:image"]').getAttribute("content")
+  expect(imageUrl).toMatch(/\/opengraph-image(\?|$)/)
+  await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200")
+  await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630")
+  await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "Sumit Bhukal, Full-Stack Developer")
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
+
+  const image = await request.get(new URL(imageUrl!).pathname + new URL(imageUrl!).search)
+  expect(image.status()).toBe(200)
+  expect(image.headers()["content-type"]).toBe("image/png")
+  const png = await image.body()
+  // PNG IHDR: width and height are big-endian integers at bytes 16 and 20.
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
 })
 
 test("contact section offers the form and profile icon links", async ({ page }) => {
@@ -231,6 +294,8 @@ test("contact form reports invalid fields, keeps entered values and accepts hone
   await form.getByRole("button", { name: "Send message" }).click()
 
   await expect(status).toHaveText("Please correct the highlighted fields.")
+  await expect(email).toBeFocused()
+  await expect(email).toHaveAttribute("spellcheck", "false")
   await expect(email).toHaveAttribute("aria-invalid", "true")
   await expect(form.locator("#contact-email-error")).toHaveText("Enter a valid email address.")
   await expect(message).toHaveAttribute("aria-invalid", "true")
@@ -246,6 +311,37 @@ test("contact form reports invalid fields, keeps entered values and accepts hone
   await form.getByRole("button", { name: "Send message" }).click()
   await expect(status).toHaveText("Thanks, your message has been sent. I'll reply by email.")
   await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0)
+})
+
+test("the workspace animation can be skipped while it plays and replayed afterwards", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto("/")
+  const workspace = page.locator(".workspace-card")
+  await expect(workspace).toHaveAttribute("data-animation-phase", "running")
+
+  await workspace.getByRole("button", { name: "Skip workspace animation" }).click()
+  await expect(workspace).toHaveAttribute("data-animation-phase", "complete")
+  await expect(workspace).toHaveAttribute("data-preview-stage", "5")
+  await expect(workspace).toHaveAttribute("data-editor-complete", "true")
+  await expect(workspace.locator(".workspace-preview").getByText("Sumit Bhukal", { exact: true })).toHaveCSS("opacity", "1")
+  await expect(workspace.getByRole("button", { name: "Replay workspace animation" })).toBeVisible()
+})
+
+test("anchors and focused elements stay clear of the fixed navigation, and the footer shows the current year", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.locator("html")).toHaveCSS("scroll-padding-top", "96px")
+  await expect(page.locator("footer")).toContainText(`© ${new Date().getFullYear()} Sumit Bhukal`)
+
+  // Focusing a control near the top of a section must not leave it under the navigation.
+  const nav = page.getByRole("navigation", { name: "Main navigation" })
+  const navBox = await nav.boundingBox()
+  // Put the field just below the top edge, where the navigation covers it, then focus it.
+  await page.locator("#contact-name").evaluate((element) => {
+    window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - 10, behavior: "instant" })
+  })
+  await page.locator("#contact-name").focus()
+  const fieldBox = await page.locator("#contact-name").boundingBox()
+  expect(fieldBox!.y).toBeGreaterThanOrEqual(navBox!.y + navBox!.height)
 })
 
 test("keyboard users can skip directly to the main content", async ({ page, browserName }) => {
@@ -313,6 +409,7 @@ test("workspace typing and live preview stay synchronized, pause offscreen, and 
   await expect(workspace).toHaveAttribute("data-animation-phase", "running")
   await expect(workspace).toHaveAttribute("data-preview-stage", "0")
   await expect(workspace).toHaveAttribute("data-editor-complete", "false")
+  await expect(workspace.getByRole("button", { name: "Skip workspace animation" })).toBeVisible()
   await expect(workspace.locator(".workspace-preview-placeholder")).toBeVisible()
   await expect(code.nth(1)).toHaveCSS("animation-name", "workspace-code-reveal")
   await expect.poll(() => code.nth(0).evaluate((element) => getComputedStyle(element, "::after").animationName)).toContain("workspace-caret-blink")

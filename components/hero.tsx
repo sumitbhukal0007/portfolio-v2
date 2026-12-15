@@ -9,7 +9,7 @@ export default function Hero() {
   const [beforeEmphasis, afterEmphasis] = profile.introduction.split(introductionEmphasis)
 
   return (
-    <section id="home" aria-labelledby="hero-title" className="scroll-mt-24 px-5 pb-20 pt-28 sm:px-8 sm:pt-36 lg:flex lg:min-h-[820px] lg:items-center lg:px-12 lg:pb-24">
+    <section id="home" aria-labelledby="hero-title" className="px-5 pb-20 pt-28 sm:px-8 sm:pt-36 lg:flex lg:min-h-[820px] lg:items-center lg:px-12 lg:pb-24">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-16">
         <div className="max-w-2xl">
           <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.13em] text-muted">

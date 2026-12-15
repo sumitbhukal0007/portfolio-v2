@@ -55,6 +55,10 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps anchor targets and keyboard-focused elements clear of the fixed navigation. */
+  scroll-padding-top: 6rem;
+  /* A faint accent flash on tap instead of the browser's default grey box. */
+  -webkit-tap-highlight-color: hsl(var(--accent) / 0.15);
   background: hsl(var(--background));
 }
 

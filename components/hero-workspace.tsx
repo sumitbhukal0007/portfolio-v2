@@ -1,6 +1,6 @@
 "use client"
 
-import { RotateCcw } from "lucide-react"
+import { RotateCcw, SkipForward } from "lucide-react"
 import { useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent as ReactAnimationEvent, type CSSProperties } from "react"
 import { profile } from "@/data/portfolio"
 
@@ -56,6 +56,7 @@ function getReducedMotionPreference() {
 export function HeroWorkspace() {
   const workspaceRef = useRef<HTMLDivElement>(null)
   const replayRef = useRef<(() => void) | null>(null)
+  const skipRef = useRef<(() => void) | null>(null)
   const completeEditorRef = useRef<(() => void) | null>(null)
   const [phase, setPhase] = useState<PlaybackPhase>("idle")
   const [stage, setStage] = useState(5)
@@ -196,6 +197,11 @@ export function HeroWorkspace() {
 
     if (workspaceRef.current) observer.observe(workspaceRef.current)
     replayRef.current = () => start(true)
+    // Stop control for the auto-playing sequence (WCAG 2.2.2): jump straight to the finished state.
+    skipRef.current = () => {
+      hasPlayed = true
+      finishImmediately()
+    }
     completeEditorRef.current = startPreviewAfterEditor
 
     const onMotionPreferenceChange = () => {
@@ -216,6 +222,7 @@ export function HeroWorkspace() {
       clearTimers()
       observer.disconnect()
       replayRef.current = null
+      skipRef.current = null
       completeEditorRef.current = null
       reducedMotionQuery.removeEventListener("change", onMotionPreferenceChange)
       document.removeEventListener("visibilitychange", onDocumentVisibilityChange)
@@ -227,7 +234,8 @@ export function HeroWorkspace() {
   }
 
   const initials = profile.name.split(" ").map((part) => part[0]).join("")
-  const workspaceState = phase === "running" || phase === "paused" ? "workspace-sequence-running" : ""
+  const animating = phase === "running" || phase === "paused"
+  const workspaceState = animating ? "workspace-sequence-running" : ""
   const className = [
     "workspace-card overflow-hidden rounded-[1.5rem] border border-border bg-surface shadow-[0_24px_80px_rgba(20,32,43,0.12)]",
     workspaceState,
@@ -243,11 +251,12 @@ export function HeroWorkspace() {
           type="button"
           title={reducedMotion ? "Animation disabled by reduced motion preference" : undefined}
           disabled={reducedMotion}
-          onClick={() => replayRef.current?.()}
+          onClick={() => (animating ? skipRef.current?.() : replayRef.current?.())}
           className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border disabled:hover:text-muted"
         >
-          <RotateCcw aria-hidden="true" className="size-3.5" />
-          Replay<span className="sr-only">{reducedMotion ? " animation (disabled by reduced motion preference)" : " workspace animation"}</span>
+          {animating ? <SkipForward aria-hidden="true" className="size-3.5" /> : <RotateCcw aria-hidden="true" className="size-3.5" />}
+          {animating ? "Skip" : "Replay"}
+          <span className="sr-only">{reducedMotion ? " animation (disabled by reduced motion preference)" : " workspace animation"}</span>
         </button>
       </div>
 

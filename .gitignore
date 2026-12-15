@@ -10,6 +10,7 @@
 /test-results/
 /blob-report/
 /playwright/.cache/
+/coverage/
 
 # next.js
 /.next/
@@ -33,13 +34,27 @@ bun-debug.log*
 # vercel
 .vercel
 
-# typescript
+# typescript and lint caches
 *.tsbuildinfo
 next-env.d.ts
+.eslintcache
+
+# Python caches and virtual environments (from the webapp-testing skill scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# local certificates and keys (for example, from next dev --experimental-https)
+*.pem
+/certificates/
 
 # OS and editor state
 .DS_Store
 Thumbs.db
+desktop.ini
+*.swp
+*~
 /.idea/
 /.vscode/
 

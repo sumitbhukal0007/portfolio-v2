@@ -21,6 +21,13 @@
       "source": "vercel/next.js",
       "sourceType": "github"
     },
+    "next-dev-loop": {
+      "commit": "ebee39996ba91e6329d3bc9623d3623863310030",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
     "next-performance": {
       "commit": "16ce17958bf77ea3934635751e1f388ec80559d3",
       "computedHash": "2fb210201ecac38fa78da58ddeab7df296212f9522426ab4f69a010521c33123",

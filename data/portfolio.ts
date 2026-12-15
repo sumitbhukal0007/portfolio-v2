@@ -92,13 +92,20 @@ export const aboutFacts: Array<{ label: string; value: string }> = [
 // Add independently developed projects only after details and publication rights are verified.
 export const projects: Project[] = []
 
-// No public email is shown. A contact form is planned; until a contact method exists, the
-// Contact section and its navigation link stay hidden.
-export const contact: { email?: string } = {}
+// No public email is shown (user decision). Visitors reach the user through the contact form,
+// which emails messages via Resend, and the profile links below.
 
-export const socialLinks: Array<{ label: string; href: string }> = []
+// Public profiles provided by the user, shown as icon links in the Contact section.
+export const socialLinks: Array<{ label: "GitHub" | "LinkedIn"; href: string }> = [
+  { label: "GitHub", href: "https://github.com/sumitbhukal0007" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/sumit-bhukal-831173223" },
+]
 
-export const hasContactMethod = Boolean(contact.email) || socialLinks.length > 0
+// The form appears only when its email delivery is configured, so it is never a non-functional
+// control. Server-only environment variables; for this static page they are read at build time.
+export const contactFormEnabled = Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL)
+
+export const hasContactMethod = contactFormEnabled || socialLinks.length > 0
 
 export const education: Array<{
   institution?: string
@@ -108,6 +115,8 @@ export const education: Array<{
 }> = []
 
 export const siteMetadata = {
+  // Production URL on Vercel. Used for metadataBase and canonical links.
+  url: "https://sumitbhukal.vercel.app",
   title: `${profile.name} — ${profile.title}`,
   description: profile.introduction,
   themeColor: { light: "#EDF0F3", dark: "#080808" },

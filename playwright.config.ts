@@ -23,5 +23,9 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // Placeholder values so the contact form renders. Tests submit only invalid or honeypot
+    // messages, which the Server Action rejects before contacting Resend. A dev server that is
+    // already running is reused and needs these values too, so stop it before running tests.
+    env: { RESEND_API_KEY: "re_test_placeholder", CONTACT_TO_EMAIL: "inbox@example.com" },
   },
 })

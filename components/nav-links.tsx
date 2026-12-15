@@ -15,17 +15,16 @@ export function NavLinks({ items }: NavLinksProps) {
     const visible = new Set<string>()
 
     const resolveActive = () => {
-      const matched = items.find((item) => visible.has(item.href))?.href
-      if (matched) {
-        setActiveHref(matched)
-        return
-      }
-      // On tall viewports, scrolling to the bottom can place the final section below the
-      // observer band; keep the last nav item highlighted once the user has scrolled to the end.
+      // A short final section may never reach the observer band (or may share it with the
+      // section above), so highlight the last nav item once the user has scrolled to the end.
       const atBottom =
         window.scrollY > 0 &&
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-      setActiveHref(atBottom ? (items.at(-1)?.href ?? null) : null)
+      if (atBottom) {
+        setActiveHref(items.at(-1)?.href ?? null)
+        return
+      }
+      setActiveHref(items.find((item) => visible.has(item.href))?.href ?? null)
     }
 
     // A section counts as active while it crosses a band just below the floating navigation.

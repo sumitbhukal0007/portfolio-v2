@@ -10,6 +10,8 @@ const bodyFont = localFont({ src: "./fonts/ibm-plex-sans-latin.woff2", variable:
 const codeFont = localFont({ src: "./fonts/jetbrains-mono-latin.woff2", variable: "--font-jetbrains", display: "swap", weight: "100 800" })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteMetadata.url),
+  alternates: { canonical: "/" },
   title: {
     default: siteMetadata.title,
     template: `%s — ${profile.name}`,
@@ -22,6 +24,7 @@ export const metadata: Metadata = {
     title: siteMetadata.title,
     description: siteMetadata.description,
     siteName: `${profile.name} Portfolio`,
+    url: "/",
     type: "website",
     locale: "en",
   },

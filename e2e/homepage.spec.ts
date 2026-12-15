@@ -48,9 +48,9 @@ test("homepage uses approved profile content and hides unavailable content", asy
   await expect(page.locator("#work")).toHaveCount(0)
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await expect(page.getByText(/@gmail\.com/)).toHaveCount(0)
-  await expect(page.locator("form")).toHaveCount(0)
+  await expect(page.locator("form")).toHaveCount(1)
   await expect(page.getByRole("heading", { name: "Education" })).toHaveCount(0)
-  await expect(page.locator('a[href*="github.com"], a[href*="linkedin.com"]')).toHaveCount(0)
+  await expect(page.locator('a[href*="github.com"], a[href*="linkedin.com"]')).toHaveCount(2)
   await expect(page.getByText(/Django|FastAPI|Redux Toolkit|TanStack Query|PostgreSQL|Firebase/)).toHaveCount(0)
   await expect(page.getByText(/years of experience|company project/i)).toHaveCount(0)
   await expect(page.getByText("DevLink", { exact: true })).toHaveCount(0)
@@ -116,7 +116,7 @@ test("navigation anchors resolve and the active section is indicated", async ({ 
   const nav = page.getByRole("navigation", { name: "Main navigation" })
   const links = nav.getByRole("list").getByRole("link")
 
-  await expect(links).toHaveText(["Experience", "Stack", "About"])
+  await expect(links).toHaveText(["Experience", "Stack", "About", "Contact"])
   const hrefs = [
     ...await links.evaluateAll((elements) => elements.map((element) => element.getAttribute("href"))),
     ...await page.locator('main a[href^="#"]').evaluateAll((elements) => elements.map((element) => element.getAttribute("href"))),
@@ -138,7 +138,7 @@ test("navigation anchors resolve and the active section is indicated", async ({ 
 
   await page.setViewportSize({ width: 1920, height: 1080 })
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }))
-  await expect(nav.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "location")
+  await expect(nav.getByRole("link", { name: "Contact" })).toHaveAttribute("aria-current", "location")
 })
 
 test("page has one h1 and a heading outline without skipped levels", async ({ page }) => {
@@ -178,6 +178,8 @@ test("metadata, icons and indexing rules are configured for launch review", asyn
   await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "Sumit Bhukal Portfolio")
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /nofollow/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://sumitbhukal.vercel.app")
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://sumitbhukal.vercel.app")
 
   const iconHrefs = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((elements) => elements.map((element) => element.getAttribute("href") ?? ""))
   expect(iconHrefs.some((href) => href.includes("favicon.ico"))).toBe(true)
@@ -190,15 +192,60 @@ test("metadata, icons and indexing rules are configured for launch review", asyn
   }
 })
 
-test("contact section and its navigation link stay hidden until a contact method exists", async ({ page }) => {
+test("contact section offers the form and profile icon links", async ({ page }) => {
   await page.goto("/")
 
-  await expect(page.locator("#contact")).toHaveCount(0)
-  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Contact" })).toHaveCount(0)
+  const contact = page.locator("#contact")
+  await expect(contact.getByRole("heading", { level: 2, name: "Get in touch." })).toBeVisible()
+  await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact")
+  for (const label of ["Name", "Email", "Message"]) await expect(contact.getByLabel(label, { exact: true })).toBeVisible()
+  await expect(contact.getByRole("button", { name: "Send message" })).toBeVisible()
+  await expect(contact.getByText("Your message is emailed to me and isn't stored on this site.")).toBeVisible()
+
+  await expect(contact.getByRole("link", { name: "GitHub (opens in a new tab)" })).toHaveAttribute("href", "https://github.com/sumitbhukal0007")
+  await expect(contact.getByRole("link", { name: "LinkedIn (opens in a new tab)" })).toHaveAttribute("href", "https://www.linkedin.com/in/sumit-bhukal-831173223")
+  for (const link of await contact.locator('a[target="_blank"]').all()) await expect(link).toHaveAttribute("rel", "noopener noreferrer")
+  await expect(page.locator('footer a[href*="github.com"], footer a[href*="linkedin.com"]')).toHaveCount(0)
+  await expect(page.getByText("sumitbhukal0007")).toHaveCount(0)
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0)
   await expect(page.getByText(/pending|being confirmed|will be published/i)).toHaveCount(0)
   await expect(page.locator("footer")).toBeVisible()
   await expect(page.locator("main footer")).toHaveCount(0)
+})
+
+test("contact form reports invalid fields, keeps entered values and accepts honeypot submissions silently", async ({ page }) => {
+  await page.goto("/#contact")
+  const form = page.locator("#contact form")
+  const name = form.getByLabel("Name", { exact: true })
+  const email = form.getByLabel("Email", { exact: true })
+  const message = form.getByLabel("Message", { exact: true })
+  const status = form.getByRole("status")
+
+  // The honeypot is unreachable by keyboard and hidden from assistive technology.
+  await expect(form.locator('input[name="company"]')).toHaveAttribute("tabindex", "-1")
+  await expect(form.getByRole("textbox", { name: "Leave this field empty" })).toHaveCount(0)
+
+  await name.fill("Test Visitor")
+  await email.fill("not-an-email")
+  await message.fill("Too short")
+  await form.getByRole("button", { name: "Send message" }).click()
+
+  await expect(status).toHaveText("Please correct the highlighted fields.")
+  await expect(email).toHaveAttribute("aria-invalid", "true")
+  await expect(form.locator("#contact-email-error")).toHaveText("Enter a valid email address.")
+  await expect(message).toHaveAttribute("aria-invalid", "true")
+  await expect(form.locator("#contact-message-error")).toHaveText("Write at least 10 characters.")
+  await expect(name).not.toHaveAttribute("aria-invalid", "true")
+  await expect(name).toHaveValue("Test Visitor")
+  await expect(email).toHaveValue("not-an-email")
+
+  // A filled honeypot is reported as sent without contacting the email service.
+  await email.fill("visitor@example.com")
+  await message.fill("Hello, this is an automated test message.")
+  await form.locator('input[name="company"]').evaluate((input: HTMLInputElement) => { input.value = "bot" })
+  await form.getByRole("button", { name: "Send message" }).click()
+  await expect(status).toHaveText("Thanks, your message has been sent. I'll reply by email.")
+  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(0)
 })
 
 test("keyboard users can skip directly to the main content", async ({ page, browserName }) => {

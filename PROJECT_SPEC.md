@@ -229,13 +229,16 @@ A well-composed homepage matters more than the number of routes.
 
 Education is deferred. Keep it optional in content data, but do not show an empty education section.
 
-Social profile links are also deferred. Do not invent URLs or show unavailable social links.
+Social profile links (2026-12-15): the user provided GitHub (`https://github.com/sumitbhukal0007`) and LinkedIn (`https://www.linkedin.com/in/sumit-bhukal-831173223`). They are kept in `socialLinks` in `data/portfolio.ts` and shown as compact icon links (no visible handles or URLs) beside the contact form only (not repeated in the footer). Do not add other profiles until the user provides them.
 
 ### Contact
 
 No email address is shown publicly (user decision, 2026-11-09). A contact form is planned for a later release.
 
-Until a contact method exists, the Contact section and its navigation link are hidden; the footer remains. Do not show a placeholder or a non-functional form. The form's implementation approach (backend endpoint, third-party form service, spam protection, data handling) has not been decided and requires user approval before it is built.
+Contact form (approved 2026-12-15, chosen as the best free option): a Next.js Server Action (`components/contact-action.ts`) validates every field on the server and emails the message through the Resend REST API, with no extra dependency. The visitor's address is set as reply-to. Nothing is stored, and only status codes are logged. Spam protection is a honeypot field. Add Cloudflare Turnstile or rate limiting only if spam appears, and only with approval.
+
+- Configuration: `RESEND_API_KEY` and `CONTACT_TO_EMAIL` (and optionally `CONTACT_FROM_EMAIL`) are server-only environment variables set in Vercel. The recipient address must never appear in code or the client bundle.
+- The form renders only when both required variables are set at build time, so it is never a non-functional control. The Contact section and its navigation link appear when the form or the profile links are available.
 
 ## 8. Responsive Design, Accessibility and Performance
 
@@ -311,7 +314,8 @@ V2.0 presentation decisions:
 - **Experience:** an editorial ledger with the approved summary. The seven approved responsibilities are grouped under Frontend development, Backend and API integration, and Application engineering and maintenance. The employer, dates and duration remain hidden.
 - **Technology:** a compact row of the four technologies verified for this portfolio, each with a factual description of what it is. There are no proficiency indicators.
 - **About:** the approved copy at a readable measure, beside a key/value block drawn only from approved copy.
-- **Contact:** originally a card-style `mailto:` link. The email was removed on 2026-11-09; the section is hidden until the planned contact form exists (see §7 Contact).
+- **Contact:** originally a card-style `mailto:` link. The email was removed on 2026-11-09. Since 2026-12-15 the section holds the contact form with GitHub and LinkedIn icon links beside it (see §7 Contact).
+- **Domain:** the production URL is `https://sumitbhukal.vercel.app`. The V1 portfolio currently serves it and will be removed from Vercel so V2 can take it over. `metadataBase`, the canonical link and `og:url` use it. Indexing stays disabled until launch is approved.
 - **Navigation:** an active-section indicator, with tap targets of at least 40 px height.
 - **Theme control:** a single control that cycles System → Light → Dark. It defaults to System.
 - **Metadata:** app icons use an approved-colour "SB." monogram. The share image is deferred until a domain is confirmed, because it requires `metadataBase`.
@@ -330,21 +334,19 @@ V2.0 presentation decisions:
 
 Each addition requires verified, user-approved content:
 
-- A contact form (approach to be approved).
 - Independent personal projects. Up to three can be featured; the `Project` data model is ready.
 - Verified education details.
 - Additional employment information, including dates only if the user wants them shown.
-- Social profile links.
 - Further verified technologies.
-- A domain, canonical metadata, a share image, sitemap/robots files and public launch. All of these require approval.
+- A share image, sitemap/robots files and enabling indexing at public launch. All of these require approval.
 
 ## 10a. Decisions Still to Confirm
 
 Approved content decisions:
 
 - Show the role and approved general responsibilities only; never show the employer name.
-- Defer education and social profile links.
-- No public email address. A contact form is planned; its implementation approach still needs approval.
+- Defer education. Show GitHub and LinkedIn profile links.
+- No public email address. Contact is through the Resend-backed form and the GitHub and LinkedIn links.
 - Feature up to three new independent personal projects once verified; do not show company work.
 - Keep additional routes driven by verified project content and actual user needs.
 
@@ -385,3 +387,4 @@ This file should evolve as the project develops.
 - Tailwind CSS v4 migration completed (2026-11-24): removed the legacy v3 `tailwind.config.ts` (its `@config` import) and the `tailwindcss-animate` dependency, which only that config used. Theme tokens now come solely from `@theme` in `app/globals.css`. This also fixed `rounded-lg`, which had resolved to an undefined `--radius` variable.
 - Cross-browser testing (2026-11-25): Playwright tests extended from Chromium only to Chromium, Firefox and WebKit, with one retry for Firefox only (see §10 Cross-browser testing).
 - Structural, accessibility and documentation updates (2026-12-08): extracted `components/footer.tsx` outside `<main>`, added themed `app/not-found.tsx`, fixed bottom-of-page active nav tracking on tall viewports, refined HeroWorkspace syntax highlighting/ARIA/`translate="no"`/`tabular-nums`, added `touch-action: manipulation`, regenerated `docs/screenshots/` without the removed Contact section/email, extended `e2e/homepage.spec.ts` (45 checks per pass across Chromium/Firefox/WebKit), installed project agent skills in `.agents/skills/` and `skills-lock.json`, and streamlined `AGENTS.md`.
+- Contact form, profile links and domain (2026-12-15): added the Server Action + Resend contact form with a honeypot, plus GitHub and LinkedIn icon links beside the form (not duplicated in the footer), which make the Contact section and its navigation link visible. Set `metadataBase`, canonical and `og:url` to `https://sumitbhukal.vercel.app`. The active nav item now prefers the last section once the page is scrolled to the end, because the short Contact section otherwise never became active. Playwright's dev server receives placeholder Resend variables; tests submit only invalid or honeypot messages, so no email is sent. Indexing remains disabled.

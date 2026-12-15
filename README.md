@@ -15,10 +15,10 @@ Version 2 is in active development. It has not been deployed yet. Search indexin
 - Responsive layout, tested from 320 px phones up to wide desktop screens.
 - Light, Dark and System themes. One control cycles between them, and the choice is remembered in the browser.
 - A code-editor panel in the hero types out a small React component next to a live preview. It has a Replay control and pauses while scrolled out of view.
-- Experience, technology and about sections.
+- Experience, technology, about and contact sections.
+- A contact form that emails messages through [Resend](https://resend.com) from a Next.js Server Action. Nothing is stored, and a honeypot field filters simple bots. GitHub and LinkedIn icon links sit beside the form.
 - Accessible navigation: skip link, active-section indicator, visible focus states and keyboard support.
 - Reduced-motion support: the typing animation and smooth scrolling are turned off when the operating system asks for reduced motion.
-- No public email address. A contact form is planned; until it exists the Contact section is hidden.
 
 ## Technology
 
@@ -74,7 +74,19 @@ Run a single browser with `bun run test -- --project=chromium` (or `firefox`, `w
 
 `bun run test` starts the development server on port 3000 automatically. If a server is already running there, the tests reuse it.
 
-No environment variables are needed.
+The tests pass placeholder Resend variables to the dev server so the contact form renders. They submit only invalid or honeypot messages, so no email is sent. Because an already-running dev server is reused, stop your own `bun run dev` before running the tests; Next.js does not allow a second dev server in the same folder.
+
+### Environment variables
+
+The site runs without any. The contact form appears only when both required variables are set:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Yes | API key from your Resend account |
+| `CONTACT_TO_EMAIL` | Yes | Inbox that receives messages. Never shown on the site. |
+| `CONTACT_FROM_EMAIL` | No | Sender, e.g. `Portfolio <contact@your-domain>`. Defaults to Resend's test sender `onboarding@resend.dev`, which can deliver only to the email address of your Resend account. |
+
+Locally, put them in `.env.local` (ignored by Git). On Vercel, add them under Project Settings → Environment Variables and redeploy: the homepage is static, so the variables are read at build time.
 
 ### Commit safeguard
 
@@ -104,10 +116,10 @@ docs/screenshots/   Images used in this README
 
 ## Architecture
 
-- The homepage is a single route made of Server Components. Only the interactive parts are Client Components: the hero workspace animation, the navigation's active-section tracking and the theme toggle.
+- The homepage is a single route made of Server Components. Only the interactive parts are Client Components: the hero workspace animation, the navigation's active-section tracking, the theme toggle and the contact form.
 - Content is kept separate from presentation. Profile text, experience, technologies, about facts, contact details, navigation and metadata all live in `data/portfolio.ts`.
 - Light and dark theme colours are CSS variables defined in `app/globals.css` and exposed to Tailwind.
-- There is no backend, database or API.
+- The only server code is the contact form's Server Action, which calls the Resend API. There is no database.
 
 ## Customizing content
 
@@ -116,7 +128,7 @@ Edit `data/portfolio.ts`:
 - `profile`, `about`, `aboutFacts`: name, title and biography.
 - `experience`: roles and grouped responsibilities. Dates are optional.
 - `skills`: the technology cards.
-- `contact`, `socialLinks`: contact methods. The Contact section and its navigation link appear only when one exists.
+- `socialLinks`: the GitHub and LinkedIn icon links. The Contact section and its navigation link appear when these exist or the contact form is configured.
 - `projects`: project cards. The Work section and its navigation link appear only when this array is not empty, and section numbers update automatically.
 
 ## Testing and accessibility
@@ -131,7 +143,7 @@ The Playwright suite in `e2e/homepage.spec.ts` runs in desktop Chromium, Firefox
 - top-level footer landmark placement
 - mobile tap targets and horizontal overflow
 - metadata and indexing rules
-- the hidden Contact section
+- the contact form's validation and honeypot, and the profile links
 - the themed 404 fallback page
 - the skip link
 - reduced motion
@@ -144,13 +156,13 @@ Automated checks catch only part of what affects accessibility. Manual screen-re
 ## Limitations
 
 - Projects are not shown yet. Independent personal projects will be added in a future update once they are complete and verified.
-- There is no canonical domain, social share image, sitemap or `robots.txt` yet. These depend on the final domain.
+- The site URL is `https://sumitbhukal.vercel.app`. There is no social share image, sitemap or `robots.txt` yet.
 - The tests use Playwright's desktop browser engines. Real Safari, iOS and Android devices have not been tested. In WebKit the skip-link test focuses the link directly, because Safari skips links on Tab by default.
 
 ## Roadmap
 
 - Add up to three verified independent personal projects, possibly with detail pages.
-- Choose a domain, then add canonical metadata, a share image and sitemap/robots files.
+- Add a share image and sitemap/robots files.
 - Deploy, and enable indexing after the public version has been reviewed.
 
 ## License
